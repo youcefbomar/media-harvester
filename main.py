@@ -2,32 +2,95 @@ import os
 import shutil
 import click
 
-IMAGE_EXTENSIONS = tuple([".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".tiff"])
+IMAGE_EXTENSIONS = (
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".gif",
+    ".bmp",
+    ".webp",
+    ".tiff",
+)
+
+VIDEO_EXTENTIONS = (
+    ".mp4",
+    ".mkv",
+    ".wmv",
+    ".webm",
+)
 
 
-#gets all images in a dir and its subdirs
-def get_images_paths(searh_location):
+# Gets all images and videos in a directory and its subdirectories
+def get_media_paths(search_location, type):
+    if type == "0":
+        extentions = IMAGE_EXTENSIONS + VIDEO_EXTENTIONS
+    elif type == "1":
+        extentions = IMAGE_EXTENSIONS
+    elif type == "2":
+        extentions = VIDEO_EXTENTIONS
+    else:
+        return None
     images_paths = []
-    for directories,_,files_paths in os.walk(searh_location):
-        for file in files_paths :
-            if file.endswith(IMAGE_EXTENSIONS):
-                images_paths.append(directories+"/"+file)
-                print(directories+"/"+file)
+
+    for directory, _, files in os.walk(search_location):
+        for file in files:
+            if file.lower().endswith(extentions):
+                image_path = os.path.join(directory, file)
+                images_paths.append(image_path)
+                print(image_path)
+
     return images_paths
 
 
-#copies all images to a wanted location
-def copy_images(images, destination):
+# Copies images and skips files that already exist
+def copy_media(medias, destination):
     os.makedirs(destination, exist_ok=True)
-    for image in images:
-        shutil.copy2(image, destination)
+
+    copied = 0
+    skipped = 0
+    failed = 0
+
+    for media in medias:
+        destination_path = os.path.join(destination, os.path.basename(media))
+
+        # Check if a file with the same name exists
+        if os.path.exists(destination_path):
+            print(f"SKIPPED: {media}")
+            skipped += 1
+            continue
+
+        try:
+            shutil.copy2(media, destination_path)
+            print(f"COPIED: {media}")
+            copied += 1
+
+        except (OSError, shutil.Error) as error:
+            print(f"FAILED: {media} - {error}")
+            failed += 1
+
+    print("\n--- Summary ---")
+    print(f"Copied:  {copied}")
+    print(f"Skipped: {skipped}")
+    print(f"Failed:  {failed}")
+
 
 @click.command()
-@click.option("-s", "--source",help="Where you want to search for images")
-@click.option("-d", "--destination",help="Where you want to copy your images")
-def main(source, destination):
-    images= get_images_paths(source)
-    copy_images(images, destination) 
+@click.option(
+    "-s", "--source", required=True, help="Where you want to search for medias"
+)
+@click.option(
+    "-d", "--destination", required=True, help="Where you want to copy your medias"
+)
+@click.option(
+    "-t",
+    "--type",
+    required=True,
+    help="Do you want images or videos or both : 0.All , 1.Images , 3.Videos",
+)
+def main(source, destination, type):
+    medias = get_media_paths(source, type)
+    copy_media(medias, destination)
+
 
 if __name__ == "__main__":
-   main() 
+    main()
