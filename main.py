@@ -12,7 +12,7 @@ IMAGE_EXTENSIONS = (
     ".tiff",
 )
 
-VIDEO_EXTENTIONS = (
+VIDEO_EXTENSIONS = (
     ".mp4",
     ".mkv",
     ".wmv",
@@ -85,7 +85,7 @@ def copy_media(medias, destination):
     "-t",
     "--type",
     required=True,
-    help="Do you want images or videos or both : 0.All , 1.Images , 3.Videos",
+    help="Do you want images or videos or both : 0.All , 1.Images , 2.Videos",
 )
 def main(source, destination, type):
     medias = get_media_paths(source, type)
